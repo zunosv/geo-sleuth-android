@@ -3,3 +3,4 @@ out/
 assets/
 *.jpg
 *.zip
+__pycache__/

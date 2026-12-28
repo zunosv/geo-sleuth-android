@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":false,"required":["lugar","lat","lon","confianza","informe"],"properties":{"lugar":{"type":"string"},"lat":{"type":["number","null"]},"lon":{"type":["number","null"]},"confianza":{"type":"string","enum":["Alta","Media","Baja","Insuficiente"]},"informe":{"type":"string"}}}

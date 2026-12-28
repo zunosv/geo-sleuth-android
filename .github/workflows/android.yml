@@ -27,3 +27,18 @@ jobs:
           name: GeoSleuthSV
           path: out/GeoSleuthSV.apk
           if-no-files-found: error
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probar la web con una foto del repositorio original
+        run: |
+          node --check web/app.js
+          bash iniciar.sh
+          python3 web/smoke.py
+      - name: Diagnóstico de instalación
+        if: failure()
+        run: tail -n 35 out/web.log out/install.log

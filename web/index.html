@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092e2d">
+<meta name="case" content="__TOKEN__">
+<title>Geo Sleuth SV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ec;color:#123733;font:16px/1.5 system-ui,sans-serif}main,header{max-width:590px;margin:auto;padding:0 21px}
+.top{background:#092e2d;color:#fff;padding:21px 0 76px}header, .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;gap:10px;font-weight:750;letter-spacing:-.6px;font-size:19px;align-items:center}
+header small{font:700 11px monospace;color:#d1f794;border:1px solid #426253;padding:6px 10px;border-radius:30px}
+main{margin-top:-57px;padding-bottom:55px}h1,h2,p{margin:0}h1{font-size:clamp(26px,7.2vw,36px);color:#fff;letter-spacing:-1.3px;line-height:1.15;margin:2px 0 25px}h2{font-size:21px;letter-spacing:-.7px;margin:7px 0}
+.card{background:#fff;padding:17px;border-radius:22px;margin-bottom:15px;box-shadow:0 4px 16px #0d312e08;border:1px solid #dee5db}
+p{color:#506561;font-size:14px}button,.btn{background:#105d50;color:white;border:none;border-radius:14px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font:700 16px system-ui;cursor:pointer;width:100%;margin-top:14px;padding:12px}
+button:disabled{opacity:.45;cursor:wait}.secondary{background:#eaf1e9;color:#145347}.link{background:none;color:#176b5c;font-size:14px;padding:3px;margin:0;width:auto;min-height:38px}
+#pick{display:flex;flex-direction:column;align-items:center;background:#e6efe3;border:1px dashed #8cae99;border-radius:16px;padding:14px;cursor:pointer;gap:4px;overflow:hidden}
+#pick b{font-size:18px}#pick span,footer{color:#536f68;font-size:13px}#art{width:100%;height:140px}
+#preview{max-width:100%;max-height:230px;object-fit:contain;border-radius:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;margin:17px 0 0;font-size:15px;font-weight:680}input{accent-color:#146854;width:19px;height:19px;flex:none;margin:2px 0}.opt small{font-size:13px;line-height:1.4;color:#55706a;display:block;font-weight:400;margin-top:3px}
+.kicker{font:700 11px monospace;letter-spacing:1.35px;color:#176455;text-transform:uppercase}
+#connect{background:#d5f588;color:#183d30}#progress{height:5px;background:#e0ecdf;overflow:hidden;border-radius:5px;margin:13px 0}#progress:before{content:"";display:block;background:#13836d;width:40%;height:100%;animation:scan 1.8s ease-in-out infinite alternate}@keyframes scan{to{transform:translateX(150%)}}
+#report,#details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}#details{font-size:13px;color:#47625b}
+summary{font-weight:650;padding:14px 0;cursor:pointer}iframe{width:100%;height:240px;border:0;border-radius:14px;margin-top:15px}
+#code{display:block;font:bold 25px monospace;letter-spacing:2px;margin:15px 0;text-align:center}#error{background:#ffe4d7;color:#8f391c;padding:12px;border-radius:15px;margin-bottom:16px}
+footer{text-align:center;padding:5px 0}a{color:#176151}hr{border:0;border-top:1px solid #dce5dc;margin:17px 0}
+[hidden]{display:none!important}
+</style>
+<div class="top"><header><div class="logo"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#d5f588" stroke-width="2"/><path d="M23 6L20 20L10 28L13 14Z" fill="#d5f588"/><circle cx="17" cy="17" r="2.5" fill="#143632"/></svg>Geo Sleuth</div><small>SV · WEB</small></header></div>
+<main>
+<h1 id="title">¿Dónde se tomó?</h1>
+<div id="error" role="alert" hidden></div>
+<section id="status" class="card" aria-live="polite">
+<span id="tag" class="kicker">Inicio</span><h2 id="message">Conectando…</h2>
+<div id="progress"></div><p id="hint"></p>
+<div id="device" hidden><b id="code"></b><a id="signin" class="btn" target="_blank" rel="noopener noreferrer">Autorizar en OpenAI ↗</a></div>
+<button class="secondary" id="retry" hidden>Volver a intentar</button>
+<button class="secondary" id="cancel" hidden>Cancelar análisis</button>
+</section>
+<section class="card" id="upload" hidden>
+<label id="pick" for="file">
+<svg id="art" viewBox="0 0 290 144" aria-hidden="true">
+<defs><clipPath id="crop"><path d="M17 47L99 22L188 43L269 19L281 113L197 137L105 116L9 137Z"/></clipPath></defs>
+<g clip-path="url(#crop)"><rect width="290" height="144" fill="#bedcc0"/><path d="M90 0L183 0L198 144L105 144Z" fill="#a3ceb3"/>
+<g fill="none" stroke="#7cb596" stroke-width="1.4"><path id="curve" d="M-3 43Q38 124 92 64T201 28T308 4"/><use href="#curve" y="8"/><use href="#curve" y="16"/><use href="#curve" y="24"/><use href="#curve" y="32"/><use href="#curve" y="40"/><use href="#curve" y="48"/><use href="#curve" y="56"/><use href="#curve" y="64"/></g>
+<path d="M83 158Q104 89 181 91T240 6" fill="none" stroke="#63b7b0" stroke-width="14"/>
+<path d="M0 81L63 89L98 72L182 105L246 88L300 107M64 0L65 89L43 144M158 0L160 56L202 75L240 145" stroke="#f7f8e7" stroke-width="5" fill="none"/>
+<path d="M44 102Q85 131 119 91L149 83" stroke="#18564b" stroke-dasharray="3 6" stroke-linecap="round" stroke-width="3" fill="none"/></g>
+<ellipse cx="149" cy="85" rx="21" ry="6" fill="#0a514a" opacity=".3"/>
+<path d="M149 86C144 80 119 54 119 36A30 30 0 1 1 179 36C179 54 155 80 149 86" fill="#0c584c"/><circle cx="149" cy="36" r="12" fill="#d5f588"/>
+</svg>
+<img id="preview" hidden alt="Foto seleccionada"><b id="choose">Elegir una foto</b><span id="size">JPG o PNG · Hasta 24 MB</span></label>
+<input type="file" id="file" accept="image/jpeg,image/png" hidden>
+<label class="opt"><input id="full" type="checkbox"><span>Investigación completa<small id="desc">Conectá Codex para comparar mapas, relieve y vistas de calle.</small></span></label>
+<label class="opt"><input id="reverse" type="checkbox"><span>Búsqueda inversa opcional<small>Permito enviar copias de la foto a Baidu y Yandex.</small></span></label>
+<button id="analyze" disabled>Analizar foto</button>
+<p style="margin-top:10px" id="privacy"></p>
+</section>
+<section id="account" class="card" hidden>
+<div class="row"><b id="connection">Codex</b><button id="logout" class="link" hidden>Desconectar</button></div>
+<p id="intro">El análisis básico lee GPS y texto en tu entorno privado. Para investigar lugares, vinculá tu cuenta.</p>
+<button id="connect">Conectar Codex</button></section>
+<section class="card" id="results" hidden>
+<div class="kicker" id="confidence"></div><h2 id="place"></h2><p id="coords"></p>
+<div id="mapBox" hidden><button id="map" class="secondary">Ver mapa de OpenStreetMap</button><iframe id="osm" hidden title="Ubicación aproximada"></iframe><a id="maps" class="link btn" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a></div>
+<p id="report"></p><details id="evidence"><summary>Metadatos y texto detectado</summary><div id="details"></div></details>
+<button class="secondary" id="save">Descargar informe</button><button id="clear">Borrar y analizar otra foto</button>
+</section>
+<footer>Geo Sleuth SV · <a href="https://github.com/zunosv/geo-sleuth-android" rel="noopener" target="_blank">Proyecto en GitHub</a></footer>
+</main><script src="/app.js"></script>
+</html>
