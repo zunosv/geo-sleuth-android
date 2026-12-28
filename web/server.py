@@ -93,7 +93,10 @@ def analyze(folder,reverse,online,deep,area):
             update(images=list(images))
         update(result=result,stage='done',message='Informe listo')
     except InterruptedError:update(stage='done',message='Análisis cancelado')
-    except Exception:update(stage='done',message=message if state.get('summary') else 'No se pudo procesar la foto. Probá con otra imagen JPEG o PNG.')
+    except Exception as exc:
+        import traceback
+        print(type(exc).__name__,[(Path(f.filename).name,f.lineno) for f in traceback.extract_tb(exc.__traceback__)],flush=True)
+        update(stage='done',message=message if state.get('summary') else 'No se pudo procesar la foto. Probá con otra imagen JPEG o PNG.')
     finally:
         shutil.rmtree(folder,ignore_errors=True)
 

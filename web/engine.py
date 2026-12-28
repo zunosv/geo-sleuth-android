@@ -3,12 +3,14 @@ import json, re, sys, time
 from pathlib import Path
 
 SCRIPTS=Path(__file__).resolve().parents[1]/'out/caso/.agents/skills/geo-sleuth/scripts'
-sys.path.insert(0,str(SCRIPTS))
 
 def point(p):
     return isinstance(p,(list,tuple)) and len(p)==2 and all(isinstance(n,(float,int)) and abs(n)<=lim for n,lim in zip(p,(90,180)))
 
 def investigate(folder,raw,gps,area,online,deep,run,update):
+    import importlib
+    if str(SCRIPTS) not in sys.path:sys.path.insert(0,str(SCRIPTS))
+    importlib.invalidate_caches()
     import board,clues,geo
     notes=[]
     b=dict(candidates={},evidence=[],clues={})
