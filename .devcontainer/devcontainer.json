@@ -1,0 +1,7 @@
+{
+  "name":"Geo Sleuth",
+  "image":"mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts":[8765],
+  "portsAttributes":{"8765":{"label":"Cargar foto","onAutoForward":"notify"}},
+  "postCreateCommand":"bash instalar.sh"
+}
