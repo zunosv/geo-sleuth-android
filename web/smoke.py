@@ -1,4 +1,4 @@
-"""Test the deployed web entrypoint without personal photos or a Codex account."""
+"""Test the deployed web entrypoint without personal photos."""
 import json,re,time,zipfile
 from urllib.request import Request,urlopen
 from urllib.error import URLError
@@ -27,6 +27,7 @@ with zipfile.ZipFile('out/upstream.zip') as archive:
     filename=next(i for i in archive.namelist() if i.endswith('/docs/case/01-photo.jpg'))
     request('/analyze',archive.read(filename))
 result=wait('done')
+assert result.get("result",{}).get("informe"),result["message"]
 assert result.get('summary'),result['message']
 assert 'GPS' in result['summary']
 request('/clear',b'')

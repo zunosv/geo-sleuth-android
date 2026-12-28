@@ -7,7 +7,7 @@ token=secrets.token_urlsafe()
 page="""<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{background:#091522;color:#eaf5ff;font:18px system-ui;margin:8vw;max-width:500px}b{color:#74edc5}button,input{display:block;margin:24px 0;max-width:100%}button{background:#74edc5;border:0;border-radius:16px;font:bold 17px system-ui;padding:16px}</style>
 <b>GEO SLEUTH / SV</b><h1>Analizar un lugar</h1>
-Elegí el ZIP de la app o un JPEG de hasta 20 MB. La foto se enviará a tu Codespace y a Codex. El JPEG original puede contener GPS.
+Elegí el ZIP de la app o un JPEG de hasta 20 MB. La foto se enviará a tu Codespace. El JPEG original puede contener GPS.
 <input id="photo" type="file" accept=".jpg,.jpeg,.zip"><button id="go">Enviar para analizar</button><p id="msg"></p>
 <script>go.onclick=async()=>{let f=photo.files[0];if(!f||f.size>20000000){msg.textContent='Elegí un archivo válido.';return}
 go.disabled=true;msg.textContent='Enviando…';try{let r=await fetch('/',{method:'POST',headers:{'X-Case':'TOKEN'},body:f});if(!r.ok)throw Error();msg.textContent='Volvé a la terminal de Codespaces para ver el análisis.'}catch(e){msg.textContent='Revisá el archivo y la conexión.';go.disabled=false}}</script></html>"""

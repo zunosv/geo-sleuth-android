@@ -33,7 +33,6 @@ footer{text-align:center;padding:5px 0}a{color:#176151}hr{border:0;border-top:1p
 <section id="status" class="card" aria-live="polite">
 <span id="tag" class="kicker">Inicio</span><h2 id="message">Conectando…</h2>
 <div id="progress"></div><p id="hint"></p>
-<div id="device" hidden><b id="code"></b><a id="signin" class="btn" target="_blank" rel="noopener noreferrer">Autorizar en OpenAI ↗</a></div>
 <button class="secondary" id="retry" hidden>Volver a intentar</button>
 <button class="secondary" id="cancel" hidden>Cancelar análisis</button>
 </section>
@@ -51,19 +50,18 @@ footer{text-align:center;padding:5px 0}a{color:#176151}hr{border:0;border-top:1p
 </svg>
 <img id="preview" hidden alt="Foto seleccionada"><b id="choose">Elegir una foto</b><span id="size">JPG o PNG · Hasta 24 MB</span></label>
 <input type="file" id="file" accept="image/jpeg,image/png" hidden>
-<label class="opt"><input id="full" type="checkbox"><span>Investigación completa<small id="desc">Conectá Codex para comparar mapas, relieve y vistas de calle.</small></span></label>
+<label for="area" style="display:block;margin:14px 0 6px;font-size:14px;font-weight:650">Zona o lugar conocido · Opcional</label>
+<input id="area" type="text" maxlength="70" placeholder="Ej. Santa Ana, El Salvador" style="width:100%;height:46px;border:1px solid #b8cbbc;border-radius:12px;padding:10px;color:#133d34;font-size:16px">
+<label class="opt"><input id="online" type="checkbox" checked><span>Buscar lugares en el mapa<small>Consulta nombres detectados y la zona indicada en OpenStreetMap.</small></span></label>
+<label class="opt"><input id="deep" type="checkbox"><span>Comparar vistas de calle y terreno<small>Consulta coordenadas en servicios externos. Puede tardar varios minutos y descargar modelos pesados en el servidor.</small></span></label>
 <label class="opt"><input id="reverse" type="checkbox"><span>Búsqueda inversa opcional<small>Permito enviar copias de la foto a Baidu y Yandex.</small></span></label>
-<button id="analyze" disabled>Analizar foto</button>
+<button id="analyze" disabled>Analizar con Geo Sleuth</button>
 <p style="margin-top:10px" id="privacy"></p>
 </section>
-<section id="account" class="card" hidden>
-<div class="row"><b id="connection">Codex</b><button id="logout" class="link" hidden>Desconectar</button></div>
-<p id="intro">El análisis básico lee GPS y texto en tu entorno privado. Para investigar lugares, vinculá tu cuenta.</p>
-<button id="connect">Conectar Codex</button></section>
 <section class="card" id="results" hidden>
 <div class="kicker" id="confidence"></div><h2 id="place"></h2><p id="coords"></p>
 <div id="mapBox" hidden><button id="map" class="secondary">Ver mapa de OpenStreetMap</button><iframe id="osm" hidden title="Ubicación aproximada"></iframe><a id="maps" class="link btn" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a></div>
-<p id="report"></p><details id="evidence"><summary>Metadatos y texto detectado</summary><div id="details"></div></details>
+<div id="images"></div><p id="report" style="margin-top:14px"></p><details id="evidence"><summary>Metadatos y texto detectado</summary><div id="details"></div></details>
 <button class="secondary" id="save">Descargar informe</button><button id="clear">Borrar y analizar otra foto</button>
 </section>
 <footer>Geo Sleuth SV · <a href="https://github.com/zunosv/geo-sleuth-android" rel="noopener" target="_blank">Proyecto en GitHub</a></footer>

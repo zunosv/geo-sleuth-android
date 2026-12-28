@@ -39,6 +39,7 @@ jobs:
           node --check web/app.js
           bash iniciar.sh
           python3 web/smoke.py
+          python3 web/test_engine.py
       - name: Diagnóstico de instalación
         if: failure()
         run: tail -n 35 out/web.log out/install.log

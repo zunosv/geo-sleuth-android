@@ -16,7 +16,7 @@ import org.json.*;
 
 public class Main extends Activity {
  final int bg=0xff091522, panel=0xff14283b, mint=0xff74edc5, white=0xfff3f8ff, muted=0xffb4c8da;
- LinearLayout root,results;
+ LinearLayout root;
  ScrollView scroll;
  Uri uri;
  byte[] jpg;
@@ -65,8 +65,9 @@ public class Main extends Activity {
    Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
    startActivityForResult(i,1);
   });
-  label(root,"La primera revisión ocurre en tu teléfono. Vos decidís si enviás una copia para analizarla con IA.",15,muted);
+  label(root,"La lectura de GPS es local. Para investigar la foto, abrí la web privada y elegila allí.",15,muted);
   button(root,"Consultar prefijo internacional",false,this::lookup);
+  Vision.open(this);
   button(root,"Proyecto y licencias",false,()->link("https://github.com/zunosv/geo-sleuth-android"));
  }
  protected void onActivityResult(int request,int result,Intent i){
@@ -127,22 +128,21 @@ public class Main extends Activity {
    if(checkSelfPermission("android.permission.ACCESS_MEDIA_LOCATION")!=0)
     button(root,"Permitir leer GPS de la foto",false,()->requestPermissions(new String[]{"android.permission.ACCESS_MEDIA_LOCATION"},3));
   }
-  button(root,"Analizar con IA · API",true,this::askKey);
-  results=new LinearLayout(this);results.setOrientation(1);add(root,results,-2);
-  label(root,"GEO SLEUTH COMPLETO",13,mint);
-  label(root,"Prepará un ZIP con una copia JPEG sin EXIF y las herramientas originales para un agente con Python. El análisis se ejecuta fuera de la app.",15,muted);
+  Vision.open(this);
+  label(root,"GEO SLEUTH  /  EXPORTAR",13,mint);
+  label(root,"Opcional. Guardá un ZIP con una copia JPEG sin EXIF y los scripts originales para Python.",15,muted);
   button(root,"Guardar caso con scripts",false,()->startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"Caso-GeoSleuth.zip"),2));
-  button(root,"Abrir GitHub Codespaces",false,()->link("https://codespaces.new/zunosv/geo-sleuth-android"));
+
   button(root,"Compartir foto con otra app",false,this::share);
   button(root,"Consultar prefijo internacional",false,this::lookup);
   button(root,"Elegir otra foto",false,this::home);
  }
  public void onRequestPermissionsResult(int n,String[] p,int[] g){super.onRequestPermissionsResult(n,p,g);if(n==3&&g.length>0&&g[0]==0&&uri!=null)load(uri);}
  void share(){
-  new AlertDialog.Builder(this).setTitle("Compartir el original").setMessage("La app que elijas podrá leer la foto y los metadatos disponibles. También se copiará la consulta para que la pegues si hace falta.").setPositiveButton("Continuar",(d,w)->{
-   getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Consulta",Vision.prompt));
-   Intent send=new Intent(Intent.ACTION_SEND).setType("image/*").putExtra(Intent.EXTRA_STREAM,uri).putExtra(Intent.EXTRA_TEXT,Vision.prompt).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-   startActivity(Intent.createChooser(send,"Enviar a ChatGPT u otra app"));
+  new AlertDialog.Builder(this).setTitle("Compartir el original").setMessage("La app que elijas podrá leer la foto y los metadatos disponibles.").setPositiveButton("Continuar",(d,w)->{
+
+   Intent send=new Intent(Intent.ACTION_SEND).setType("image/*").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   startActivity(Intent.createChooser(send,"Compartir foto"));
   }).setNegativeButton("Cancelar",null).show();
  }
  void export(Uri file){
@@ -154,34 +154,9 @@ public class Main extends Activity {
      dst.putNextEntry(new ZipEntry(entry.getName()));int n;while((n=src.read(buf))!=-1)dst.write(buf,0,n);dst.closeEntry();
     }
     dst.putNextEntry(new ZipEntry("foto.jpg"));dst.write(data);dst.closeEntry();
-    dst.putNextEntry(new ZipEntry("CASO.txt"));dst.write(("Usá .agents/skills/geo-sleuth/SKILL.md con foto.jpg. Sin búsqueda inversa hasta recibir consentimiento. "+Vision.prompt).getBytes("UTF-8"));dst.closeEntry();dst.finish();
+    dst.putNextEntry(new ZipEntry("CASO.txt"));dst.write(("En Linux con uv, ejecutá bash analizar.sh para procesar foto.jpg.").getBytes("UTF-8"));dst.closeEntry();dst.finish();
    }catch(Exception e){runOnUiThread(()->toast("No se pudo guardar el caso."));return;}
-   runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this).setTitle("Caso guardado").setMessage("Adjuntá el ZIP a un agente con terminal y Python. Pedile que descomprima el caso y siga CASO.txt. En una computadora con Codex también podés ejecutar bash analizar.sh dentro del caso extraído.").setPositiveButton("Listo",null).show();});
+   runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this).setTitle("Caso guardado").setMessage("Podés extraer el ZIP y ejecutar bash analizar.sh en Linux con uv. Para analizar desde el teléfono, usá la web privada.").setPositiveButton("Listo",null).show();});
   }).start();
- }
- void askKey(){
-  EditText e=new EditText(this);e.setInputType(129);e.setHint("Clave de API de OpenAI");e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-  new AlertDialog.Builder(this).setTitle("Estimación visual").setMessage("Se enviará una copia JPEG sin EXIF a OpenAI. La API puede generar cargos. La app no guarda tu clave. Este modo no ejecuta los scripts de mapas.").setView(e).setPositiveButton("Enviar",(d,w)->{
-   String key=e.getText().toString().trim();e.setText("");
-   if(key.isEmpty()){toast("Ingresá tu clave de API.");return;}
-   byte[] data=jpg;int ticket=version;
-   LinearLayout box=results;box.removeAllViews();label(box,"Comparando pistas…",16,mint);
-   new Thread(()->{
-    try{
-     JSONObject r=Vision.analyze(data,key);List<Board> places=Board.rank(r.getJSONArray("candidatos"));
-     String code=r.optString("prefijo","");String name=country(code);
-     runOnUiThread(()->{
-      if(version!=ticket)return;box.removeAllViews();
-      label(box,"Hipótesis sin verificar",21,mint);label(box,r.optString("resumen","Sin conclusión"),16,white);
-      if(!name.isEmpty())label(box,"Prefijo "+code+" · "+name,16,mint);
-      for(Board b:places){label(box,b.place,20,white);label(box,b.notes,16,muted);map(box,b.place);}
-      scroll.smoothScrollTo(0,box.getTop());
-     });
-    }catch(Exception err){
-     String detail="HTTP 401".equals(err.getMessage())?"Revisá la clave.":"HTTP 429".equals(err.getMessage())?"Revisá la cuota de la API.":"Revisá la conexión y el acceso al modelo.";
-     runOnUiThread(()->{box.removeAllViews();label(box,"No se pudo analizar. "+detail,16,white);});
-    }
-   }).start();
-  }).setNegativeButton("Cancelar",null).show();
  }
 }

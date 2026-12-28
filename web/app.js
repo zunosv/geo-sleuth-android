@@ -3,12 +3,12 @@ const token=document.querySelector('meta[name=case]').content;
 let last='', busy=false, pic, src, before, timer;
 function error(msg){put('error',msg);show('error',!!msg)}
 function options(){
- const full=$('full').checked;
- put('privacy',full?'La foto se procesa en tu Codespace y se comparte con Codex. Se consultan servicios de mapas. Aplican los límites de tu cuenta.':'Se procesa en tu Codespace con GPS, recortes y reconocimiento de texto. No se envía a Codex.');
- put('analyze',full?'Investigar ubicación':'Leer GPS y texto');
+ put('privacy','Geo Sleuth procesa la foto en tu entorno privado de GitHub. La búsqueda inversa es opcional.');
+ $('deep').disabled=!$('online').checked;
+ if(!$('online').checked)$('deep').checked=false;
  $('analyze').disabled=!pic||busy;
 }
-$('full').onchange=options;
+$('online').onchange=options;
 $('file').onchange=()=>{
  const f=$('file').files[0];if(!f)return;
  if(f.size>24000000||!['image/jpeg','image/png'].includes(f.type)){error('Elegí un JPEG o PNG de hasta 24 MB.');return}
@@ -17,6 +17,13 @@ $('file').onchange=()=>{
  put('size',(f.size/1e6).toFixed(2)+' MB');put('choose','Cambiar foto');options();
 };
 function result(s){
+ const gallery=$('images');gallery.replaceChildren();
+ for(const id of s.images||[]){
+  const fig=document.createElement('details'),cap=document.createElement('summary'),img=new Image();
+  cap.textContent=id==='sat'?'Referencia satelital · Google':'Vistas de calle · Google';
+  img.style.width='100%';img.alt=cap.textContent;fig.append(cap,img);gallery.append(fig);
+  fetch('/'+id,{headers:{'X-Case':token}}).then(r=>r.blob()).then(data=>img.src=URL.createObjectURL(data));
+ }
  const r=s.result||{}, pt=(lat,lon)=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
  const pair=pt(r.lat,r.lon)?[r.lat,r.lon]:s.gps;
  const valid=Array.isArray(pair)&&pt(...pair);
@@ -35,26 +42,19 @@ function result(s){
  $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['confidence','place','coords','report','details'].map(k=>$(k).textContent).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='GeoSleuth.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 }
 function render(s){
- const t=s.stage, ready=t==='ready', active=t==='busy', login=t==='login', done=t==='done';
+ const t=s.stage, ready=t==='ready', active=t==='busy', done=t==='done';
  if(active)put('hint','Comandos completados: '+s.steps+' · '+Math.max(0,Math.floor((Date.now()/1000-s.started)/60))+' min. Podés volver a esta página mientras el entorno siga activo.');
  const signature=JSON.stringify(s);
  if(signature===last)return;last=signature;
  put('title',done?'Resultado':active?'Investigando…':'¿Dónde se tomó?');
- show('status',!ready||!['Equipo listo','Listo para otra foto','Cuenta conectada','Sesión actualizada'].includes(s.message));
- put('tag',active?'En curso':done?'Análisis':login?'Acceso privado':ready?'Cuenta':'Entorno privado');
- put('message',s.message);show('progress',active||login||t==='setup');
- if(!active)put('hint',login?'Autorizá solo tu propio Codespace en OpenAI. No compartas el código. Volvé a esta pantalla al terminar.':t==='setup'?'El primer inicio puede tardar varios minutos.':'');
- show('device',login&&s.code&&s.authurl);if(login&&s.code&&s.authurl){put('code',s.code);$('signin').href=s.authurl}
- show('retry',t==='setupError');show('cancel',active);show('upload',ready);show('account',ready);show('results',done&&!!(s.summary||s.result));
+ show('status',!ready);
+ put('tag',active?'En curso':done?'Análisis':'Entorno privado');
+ put('message',s.message);show('progress',active||t==='setup');
+ if(!active)put('hint',t==='setup'?'El primer inicio puede tardar varios minutos.':'');
+ show('retry',t==='setupError');show('cancel',active);show('upload',ready);show('results',done&&!!(s.summary||s.result));
  if(done&&!s.summary&&!s.result){show('results',true);result(s);show('save',false);show('evidence',false)}
  if(done&&(s.summary||s.result)){show('save',true);show('evidence',true);result(s)}
- if(ready){
-  if(before!==s.signed){$('full').checked=s.signed;before=s.signed}
-  $('full').disabled=!s.signed;show('connect',!s.signed);show('logout',s.signed);show('intro',!s.signed);
-  put('connection',s.signed?'Codex conectado':'Activá el análisis completo');
-  put('desc',s.signed?'Geo Sleuth compara pistas y elige qué herramientas usar.':'Conectá Codex para comparar mapas, relieve y vistas de calle.');
-  options();
- }
+ if(ready)options();
 }
 async function sync(){
  clearTimeout(timer);
@@ -68,13 +68,13 @@ async function sync(){
 async function action(id){
  if(busy)return;busy=true;error('');options();
  try{
-  let r=await fetch('/'+id,{method:'POST',headers:{'X-Case':token,'X-Reverse':$('reverse').checked?'yes':'no','X-Full':$('full').checked?'yes':'no'},body:id==='analyze'?pic:null});
+  let r=await fetch('/'+id,{method:'POST',headers:{'X-Case':token,'X-Reverse':$('reverse').checked?'yes':'no','X-Online':$('online').checked?'yes':'no','X-Deep':$('deep').checked?'yes':'no','X-Area':encodeURIComponent($('area').value.trim())},body:id==='analyze'?pic:null});
   if(!r.ok)throw Error();
   if(id==='clear'){location.reload();return}
   if(id==='analyze')window.scrollTo(0,0);
  }catch{error('No se pudo completar la solicitud. Revisá la conexión y el archivo.')}
  finally{busy=false;options();await sync()}
 }
-for(const id of ['analyze','clear','cancel','logout','retry'])$(id).onclick=()=>action(id);
-$('connect').onclick=()=>action('login');
+for(const id of ['analyze','clear','cancel','retry'])$(id).onclick=()=>action(id);
+
 sync();

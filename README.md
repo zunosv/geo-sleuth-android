@@ -1,27 +1,29 @@
-# Geo Sleuth SV · Web móvil y Android
+# Geo Sleuth SV · Web móvil
 
-[Abrir un entorno privado en GitHub Codespaces](https://codespaces.new/zunosv/geo-sleuth-android) · [Volver a un entorno existente](https://github.com/codespaces)
+[Abrir la versión actual en un Codespace privado](https://codespaces.new/zunosv/geo-sleuth-android) · [Volver a un entorno existente](https://github.com/codespaces)
 
-## Usar desde el teléfono
+## Desde el teléfono
 
-1. Creá el Codespace en main. Esperá el inicio de la web. Si Chrome bloquea la pestaña automática, abrí **Puertos → 8765 → Abrir en el navegador**. Mantené el puerto privado. Al volver, usá el mismo entorno.
-2. Para usar el agente, pulsá **Conectar Codex**. Autorizá tu propio entorno en OpenAI y regresá. Si hace falta, habilitá el acceso mediante código de dispositivo en Seguridad de ChatGPT. No envíes ese código a nadie. Sin sesión, la lectura de GPS y texto funciona en el Codespace.
-3. Seleccioná la foto en JPEG o PNG, con un máximo de 24 MB. El modo completo se activa al conectar Codex. La búsqueda inversa es opcional y permite enviar copias a Yandex y Baidu.
-4. Tocá **Investigar ubicación**. El proceso puede durar varios minutos. Se puede cancelar. Verás el informe y, si existen coordenadas, un botón para mostrar el mapa. Podés descargar el informe o borrar el resultado.
-5. Para cerrar sesión, usá **Desconectar** en la pantalla de inicio. Detené el Codespace cuando termines. Eliminarlo borra su copia de trabajo. Pueden aplicar límites y cargos de GitHub y Codex.
+1. Creá un entorno en la rama main. Si ya tenías uno con una versión anterior, usá uno nuevo o actualizá su copia y reinicialo. Mantené privado el puerto 8765. Si la web no se abre sola, entrá a Puertos y abrí el 8765 en el navegador.
+2. Elegí una foto JPEG o PNG de hasta 24 MB. Si sabés la zona, agregala para filtrar resultados.
+3. Seleccioná las comprobaciones que quieras y pulsá **Analizar con Geo Sleuth**. El informe puede tardar varios minutos. Para conservarlo, descargalo antes de borrar el resultado.
+4. Detené el Codespace cuando termines. GitHub proporciona el servidor y puede aplicar cuotas o cargos. También se puede ejecutar en Linux con Python 3.11+, venv, curl, unzip y bash mediante `bash iniciar.sh`. El servicio escucha en http://127.0.0.1:8765.
 
-### Alcance y privacidad
+## Análisis directo
 
-La web corre en el servidor privado de GitHub. No hace falta descargar el ZIP ni usar una terminal. El servidor ejecuta intake.py y entrega los resultados, la imagen y las herramientas originales a Codex en modo workspace-write con red. El agente escoge qué comprobaciones hacer según las pistas. La falta de cobertura, recursos, permisos o acceso a proveedores externos puede impedir algunas búsquedas. La foto puede contener GPS y datos personales. Usá imágenes propias o autorizadas y un entorno exclusivo, sin secretos ni otros proyectos. Con el análisis completo se comparte la imagen con OpenAI y se consultan fuentes externas. Abrir el mapa comparte las coordenadas con el proveedor elegido.
+El servidor ejecuta las herramientas de [Oldcircle/geo-sleuth](https://github.com/Oldcircle/geo-sleuth/tree/4f62919e0df45241148ccdd681bf51521a644534) con reglas en web/engine.py. No pide una cuenta de IA ni claves. La carpeta original incluye 27 scripts. La interfaz automatiza una parte del flujo.
 
-Hay una investigación a la vez. El servidor intenta borrar la carpeta de la foto tras procesarla y limpia carpetas interrumpidas al reiniciar. El resultado queda en memoria hasta borrarlo o reiniciar. La sesión de Codex está fuera del repositorio. Las políticas de retención de terceros son independientes. El modo básico no identifica lugares a partir de píxeles. Los resultados son hipótesis y el GPS puede estar alterado.
+- intake.py y sus dependencias extraen EXIF, recortes y texto con OCR. La búsqueda inversa solo se solicita con la casilla correspondiente.
+- clues.py interpreta prefijos telefónicos. poi.py consulta nombres de lugares en OpenStreetMap. geo.py agrupa coincidencias cercanas y board.py clasifica candidatos. La zona ingresada por sí sola no confirma un lugar.
+- Si hay candidatos y se activa la comparación, gsv.py busca panoramas, match.py ordena las vistas disponibles con DINOv2 y SIFT, tiles.py obtiene una referencia satelital y terrain.py consulta la elevación. La descarga inicial de modelos en el servidor puede ocupar varios GB. La imagen satelital sirve para revisión manual.
+- La confianza es orientativa. Una escena sin GPS, nombres, resultados de búsqueda ni zona conocida puede quedar sin localizar. Las coordenadas de un sitio buscado no identifican necesariamente el punto de la cámara. El método no reproduce todo el razonamiento abierto del agente del proyecto original.
 
-### Arquitectura
+## Datos
 
-El inicio automático usa .devcontainer/devcontainer.json, iniciar.sh y web/server.py. instalar.sh prepara las dependencias y prepare.py comprueba el SHA-256 de [Oldcircle/geo-sleuth](https://github.com/Oldcircle/geo-sleuth/tree/4f62919e0df45241148ccdd681bf51521a644534). La carpeta de la herramienta contiene 27 scripts, tablas, regiones y referencias. Las dependencias de visión se instalan cuando se necesitan y pueden ocupar varios GB. El código de análisis y sus pruebas son los originales. El flujo de GitHub Actions prueba el arranque y el procesamiento inicial sin una cuenta personal.
+La foto llega al entorno de GitHub. Con las consultas activas, los nombres leídos y la zona se pueden enviar a OpenStreetMap. Las comparaciones usan coordenadas en Google y AWS. La búsqueda inversa permite compartir copias con Baidu y Yandex. Abrir mapas comparte coordenadas con el proveedor elegido. Usá imágenes autorizadas. El servidor borra la carpeta temporal al terminar y conserva el resultado en memoria hasta borrarlo o reiniciar. Los proveedores externos tienen sus propias políticas.
 
-## APK independiente
+## Android y pruebas
 
-La versión Android 1.0 conserva el lector local de GPS y prefijos, una estimación con una clave de la API de OpenAI y la exportación de casos. Para el flujo completo usá la web. Para compilar la APK usá el artefacto GeoSleuthSV de Actions o ejecutá `bash build.sh` con Android SDK 35, build-tools 35.0.0, Java 21 y ANDROID_HOME. Cada ejecución limpia genera una firma de prueba distinta salvo que se definan KEYSTORE y PASSWORD_FILE para una firma existente.
+La APK 1.1 lee GPS y prefijos localmente y permite abrir la web en el navegador. Seleccioná la foto dentro de la web para investigar. Cada compilación limpia usa una firma de prueba nueva salvo que se definan KEYSTORE y PASSWORD_FILE. Para instalar una APK de otra firma puede hacer falta desinstalar la anterior. GitHub Actions compila y verifica la APK, prueba el procesamiento inicial con una foto del repositorio y ejecuta pruebas de clasificación y manejo de errores.
 
-Licencia de la herramienta original MIT, Oldcircle (2026). Tablas derivadas de Wikipedia bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Créditos en el paquete original.
+prepare.py verifica el SHA-256 del paquete original. Licencia MIT de Oldcircle (2026) y tablas de Wikipedia bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Los créditos están en el paquete.
